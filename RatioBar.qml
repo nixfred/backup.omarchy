@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A labelled proportional bar, used twice in the panel:
 //
@@ -18,7 +19,7 @@ Item {
   property string label: ""
   property var segments: []      // [{value, color, name}]
   property string trailing: ""   // right-aligned summary text
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
 
   readonly property real total: {

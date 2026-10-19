@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -146,9 +147,9 @@ Panel {
     return i >= 0 ? p.slice(0, i) : p
   }
   readonly property int refreshMs: Math.max(15, Number(root.setting("refreshIntervalSec", 60))) * 1000
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.45)
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   function applyStatus(s) {
@@ -497,7 +498,7 @@ Panel {
             id: throughput
             Layout.fillWidth: true
             active: root.state === "running"
-            accent: root.state === "running" ? "#39d353" : Color.accent
+            accent: root.state === "running" ? "#39d353" : Commons.Color.accent
             foreground: root.foreground
             fontFamily: root.fontFamily
           }
@@ -560,7 +561,7 @@ Panel {
               lastEpoch: root.mLastEpoch
               nowEpoch: root.nowEpoch
               running: root.state === "running"
-              accent: Color.accent
+              accent: Commons.Color.accent
               foreground: root.foreground
               fontFamily: root.fontFamily
             }
@@ -576,7 +577,7 @@ Panel {
             foreground: root.foreground
             fontFamily: root.fontFamily
             segments: [
-              { value: root.mStoredBytes, color: Color.accent, name: "stored" },
+              { value: root.mStoredBytes, color: Commons.Color.accent, name: "stored" },
               { value: root.mDedupSaved, color: Qt.rgba(0.22, 0.83, 0.33, 0.55), name: "saved " + (root.mAddedBytes > 0 ? Math.round(root.mDedupSaved / root.mAddedBytes * 100) + "%" : "") }
             ]
           }
@@ -667,7 +668,7 @@ Panel {
           HistoryBars {
             Layout.fillWidth: true
             runs: root.mHistory
-            accent: Color.accent
+            accent: Commons.Color.accent
             foreground: root.foreground
             fontFamily: root.fontFamily
           }

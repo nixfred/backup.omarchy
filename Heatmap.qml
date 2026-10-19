@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A GitHub-contribution-style calendar of backup outcomes.
 //
@@ -16,7 +17,7 @@ Item {
 
   property var calendar: []       // [{date:"YYYY-MM-DD", runs, ok, added}]
   property int weeks: 14
-  property color foreground: Color.popups.text
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
 
   property string hoveredKey: ""

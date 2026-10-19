@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Live network throughput, the panel's centrepiece while a backup is uploading
 // to B2.
@@ -18,8 +19,8 @@ Item {
   id: root
 
   property int capacity: 90            // samples retained ≈ seconds of history
-  property color accent: Color.accent
-  property color foreground: Color.popups.text
+  property color accent: Commons.Color.accent
+  property color foreground: Commons.Color.popups.text
   property bool active: false          // backup running — drives the live pip
   property string fontFamily: Style.font.family
 

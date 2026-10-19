@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Every completed run in the log as one bar: height is data added to the
 // repository, colour intensity is how long it took. Hovering reads out both.
@@ -14,8 +15,8 @@ Item {
   id: root
 
   property var runs: []                // [{added, dur}], oldest first
-  property color accent: Color.accent
-  property color foreground: Color.popups.text
+  property color accent: Commons.Color.accent
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
 
   property int hoveredIndex: -1

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // A micro bar-chart of the last N runs, small enough to live inside the bar
 // icon. Gives the trend at a glance without opening the panel: a run that
@@ -13,7 +14,7 @@ Item {
 
   property var runs: []            // [{added, ok}], oldest first
   property int count: 7
-  property color accent: Color.accent
+  property color accent: Commons.Color.accent
   property color failColor: "#ff4d4d"
 
   readonly property var tail: runs.slice(Math.max(0, runs.length - count))

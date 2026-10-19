@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Countdown to the next scheduled run, drawn as a filling arc.
 //
@@ -18,8 +19,8 @@ Item {
   property double lastEpoch: 0
   property double nowEpoch: 0       // driven by the panel's clock
   property bool running: false      // a backup is happening right now
-  property color accent: Color.accent
-  property color foreground: Color.popups.text
+  property color accent: Commons.Color.accent
+  property color foreground: Commons.Color.popups.text
   property string fontFamily: Style.font.family
 
   readonly property double cycle: Math.max(1, nextEpoch - lastEpoch)
