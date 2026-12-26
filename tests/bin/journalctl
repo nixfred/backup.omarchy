@@ -2,6 +2,8 @@
 set -euo pipefail
 if [[ "$*" == *'-o short-iso'* ]]; then
   printf '%s\n' "$JOURNAL_ISO"
+elif [[ "$*" == *'-o short-unix'* ]]; then
+  printf '%s\n' "${JOURNAL_UNIX:-}"
 else
   printf '%s\n' "$JOURNAL_CAT"
 fi

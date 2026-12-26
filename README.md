@@ -88,7 +88,13 @@ argument against `^[0-9a-f]{8,64}$` before it reaches a privileged shell.
 **`systemctl`'s `Result` is not trusted on its own.** It is reset by a later successful
 invocation and can even read `success` after a timeout, so `status` treats the journal's
 latest terminal event as authoritative and retains detail like `status=130` instead of
-collapsing it into a generic success. Both tests in `tests/run.sh` cover exactly this.
+collapsing it into a generic success. The first two tests in `tests/run.sh` cover this.
+
+**The journal is not trusted on its own either.** journald can lose runs, for example when it
+falls back to volatile storage or hits a size cap. `status` therefore takes the last completion
+and snapshot from `/var/log/restic-backup.log` when that log is at least as new as the journal,
+and ignores a journal failure that is older than the log's last completion. Without a readable
+log it uses the journal alone. Set `BACKUP_MONITOR_LOG` to override the path.
 
 ## Expected backup job
 
@@ -118,7 +124,7 @@ side holds nothing you need. That guard exists because v3 was developed by editi
 installed plugin in place — check before you clobber.
 
 Tests stub `systemctl` and `journalctl` from `tests/bin` and feed the collector journal
-fixtures through `JOURNAL_CAT` / `JOURNAL_ISO`. The mocks match any `<host>-backup` unit,
+fixtures through `JOURNAL_CAT` / `JOURNAL_ISO` / `JOURNAL_UNIX`. The mocks match any `<host>-backup` unit,
 and `run.sh` pins `BACKUP_MONITOR_UNIT=fixture-backup` so results do not depend on the
 hostname of the machine running the suite.
 
