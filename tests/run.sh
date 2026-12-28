@@ -62,4 +62,49 @@ out=$(JOURNAL_UNIX=$(unix_failure '10 minutes ago') ./status)
 jq -e '.state=="failed"' <<<"$out" >/dev/null \
   && ok 'failure newer than the last logged completion is kept' \
   || { printf '  ✗ newer failure fixture: %s\n' "$out"; exit 1; }
+
+# Targeted edge cases for log fallback and failure timestamps.
+fresh_journal=$(printf '%s\n' 'snapshot 3333cccc saved' "=== Backup completed: $(date) ===")
+export JOURNAL_CAT="$fresh_journal" JOURNAL_ISO="$fresh_journal"
+out=$(BACKUP_MONITOR_LOG=/nonexistent/restic-backup.log ./status)
+jq -e '.state=="healthy" and .snapshot=="3333cccc"' <<<"$out" >/dev/null \
+  && ok 'missing backup log falls back cleanly to journal' \
+  || { printf '  ✗ missing log fixture: %s\n' "$out"; exit 1; }
+
+printf '%s\n' 'snapshot 2222bbbb saved' "=== Backup completed: $(date --date='4 days ago') ===" > "$log"
+out=$(./status)
+jq -e '.state=="healthy" and .snapshot=="3333cccc"' <<<"$out" >/dev/null \
+  && ok 'newer journal completion wins over a stale backup log' \
+  || { printf '  ✗ stale log with fresh journal fixture: %s\n' "$out"; exit 1; }
+
+export JOURNAL_CAT="$stale_log" JOURNAL_ISO="$stale_log"
+printf '%s\n' 'snapshot 2222bbbb saved' '=== Backup completed:    ===' > "$log"
+out=$(./status)
+jq -e '.state=="failed" and .snapshot=="1111aaaa"' <<<"$out" >/dev/null \
+  && ok 'whitespace-only log completion does not resolve to midnight today' \
+  || { printf '  ✗ blank timestamp fixture: %s\n' "$out"; exit 1; }
+
+same_ts=$(date)
+same_journal=$(printf '%s\n' 'snapshot 4444dddd saved' "=== Backup completed: $same_ts ===")
+export JOURNAL_CAT="$same_journal" JOURNAL_ISO="$same_journal"
+printf '%s\n' "=== Backup completed: $same_ts ===" > "$log"
+out=$(./status)
+jq -e '.state=="healthy" and .snapshot=="4444dddd"' <<<"$out" >/dev/null \
+  && ok 'equal-epoch log without a snapshot preserves the journal snapshot' \
+  || { printf '  ✗ equal-epoch snapshot fixture: %s\n' "$out"; exit 1; }
+
+gate_journal=$(printf '%s\n' "$timeout_log" 'gate: SKIP - last backup 2h ago (< 6h)')
+export JOURNAL_CAT="$gate_journal" JOURNAL_ISO="$gate_journal"
+printf '%s\n' 'snapshot 5555eeee saved' "=== Backup completed: $(date --date='1 hour ago') ===" > "$log"
+out=$(SYSTEMCTL_RESULT=exec-condition JOURNAL_UNIX=$(unix_failure '2 hours ago') ./status)
+jq -e '.state=="healthy" and .result=="success" and .skipped=="yes" and .skipReason=="last backup 2h ago (< 6h)"' <<<"$out" >/dev/null \
+  && ok 'exec-condition skip stays healthy when an older journal failure is superseded by the log' \
+  || { printf '  ✗ exec-condition superseded failure fixture: %s\n' "$out"; exit 1; }
+
+no_exit_fail=$(printf '%s\n' "$completed" "$snapshot" "fixture-backup.service: Failed with result 'resources'.")
+export JOURNAL_CAT="$no_exit_fail" JOURNAL_ISO="$no_exit_fail"
+out=$(BACKUP_MONITOR_LOG=/dev/null ./status)
+jq -e '.state=="failed" and .result=="resources"' <<<"$out" >/dev/null \
+  && ok 'failure without an exit status line still reports failed cleanly' \
+  || { printf '  ✗ no-exit-status failure fixture: %s\n' "$out"; exit 1; }
 printf '%s\n' "$pass passed"

@@ -16,7 +16,7 @@ case "$1" in
       *LastTriggerUSec*) echo 'Fri 2026-08-28 01:00:00 EDT' ;;
       *NextElapseUSecRealtime*) echo 'Sat 2026-08-29 01:00:00 EDT' ;;
       *ExecMainStartTimestamp*) echo 'Fri 2026-08-28 17:13:41 EDT' ;;
-      *Result*) echo success ;;
+      *Result*) echo "${SYSTEMCTL_RESULT:-success}" ;;
       *ControlGroup*) echo '' ;;
       *) echo '' ;;
     esac ;;
